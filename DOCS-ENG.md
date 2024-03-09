@@ -104,6 +104,7 @@ This function is called for each addon in the addon loader **`gulysh_lib.addon_l
 The addon can be built from the template located in `gulysh_lib.addon_lib.AddonTemplate` and adding to `__init__.py` file a function that returns the class of your addon
 
 ![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/addon_struct.png?raw=true)
+
 Addon structure. Your repository may look like this.
 
 **Example:**
