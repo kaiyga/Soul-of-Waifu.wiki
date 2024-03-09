@@ -17,12 +17,12 @@
 - ATI Интерфейс Обработки перевода str -> str
 - AVI Интерфейс Озвучки str -> void (print, воспроизведение) 
 
-![](../cont/dialog_entity.png)
+![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/dialog_entity.png?raw=true)
 
 Решением стало загрузка методов из собственной системы дополнений, которые в свою очередь были написаны на собственном "фреймворке"
 
 
-![](../cont/core_scheme.png)
+![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/core_scheme.png?raw=true)
 
 Дополнения стали коллекциями в которых лежали модули реализующие интерфейсы (модули интерфейсов), а объекты "диалога", стали собираться в рантайм по значениям конфига и находящемеся с идентичными значениями ключей, модулями в подгруженной коллекции    
 
@@ -118,7 +118,7 @@ def load_addon():
 
 Аддон можно собрать из шаблона находящегося в `gulysh_lib.addon_lib.AddonTemplate` и добавив в `__init__.py` файл функцию возвращающию класс вашего аддона 
 
-![](../cont/addon_struct.png)
+![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/addon_struct.png?raw=true)
 Структура аддона. Ваш репозиторий может выглядеть также.
 
 **Пример:**
