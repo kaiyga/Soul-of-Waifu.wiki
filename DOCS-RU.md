@@ -1,81 +1,68 @@
-# Идея
 
-У каждого объекта, есть поля, есть методы 
+# Idea
 
-Основной идеей, было реализовать систему в которой было бы не важна реализация методов объекта и дать возможность менять отдельные методы объекта в рантайме, дабы обеспечить вариативность использования одного и того же кода с разными реализациями отдельных элеметов рантайма. 
+Each object has fields and methods.
 
-Таковыми элементами стали Пользователь и Нейросеть
+The main idea was to realize a system in which the implementation of object methods was not important and to give the possibility to change individual methods of the object in the runtime, in order to provide the variability of using the same code with different implementations of individual elements of the runtime.
 
-В которых было выделено пять общих интерфейсов, которые получают один тип данных и которые выдают одинаковый тип данных. 
+Such elements were the User and the Neural Network.
 
-**Пользовательские:**
-- UII Интерфейс Ввода void (Ввод) -> str
-- UTI Интерфейс Обработки перевода str -> str
+In which five common interfaces that receive the same type of data and that produce the same type of data were allocated.
 
-**Искусственного интелекта**
-- ACI Интерфейс Чата str -> str 
-- ATI Интерфейс Обработки перевода str -> str
-- AVI Интерфейс Озвучки str -> void (print, воспроизведение) 
+**User:**
+- UII Input interface void (Input) -> str
+- UTI Interface Processing translation str -> str
+
+**Artificial Intelligence(AI)**
+- ACI Interface Chat str -> str 
+- ATI Interface Translation Processing str -> str
+- AVI Voice Interface str -> void (print, play)
 
 ![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/dialog_entity.png?raw=true)
 
-Решением стало загрузка методов из собственной системы дополнений, которые в свою очередь были написаны на собственном "фреймворке"
-
+The solution was to load methods from our own add-on system, which in turn were written on our own "framework"
 
 ![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/core_scheme.png?raw=true)
 
-Дополнения стали коллекциями в которых лежали модули реализующие интерфейсы (модули интерфейсов), а объекты "диалога", стали собираться в рантайм по значениям конфига и находящемеся с идентичными значениями ключей, модулями в подгруженной коллекции    
+Add-ons became collections with modules implementing interfaces (interface modules), and "dialog" objects began to be collected in runtime by config values and found with identical key values by modules in the loaded collection.
 
-Это кратко, о том, что происходит в ядре.
+That's briefly what's going on in the core.
 
-## Ядро
+## Core
 
-Ядро - это набор утилит и логики реализующей основной функцианал 
+The core is a set of utilities and logic that implements the basic functionalanal
 
-**Компоненты**
+## Interfaces 
 
-- Интерфейсы
-- Коллекции модулей интерфейсов 
-- Загрузчик аддонов
-- Меню
-- Конфиг-лодер
-- Конфиг менеджеры (Меню настроек)
-- Рантайм 
+**Interface** is a component of an object that describes the interaction of the module logic with the rantime.
 
-
-## Интерфейсы 
-
-**Интерфейс** - компонент объекта, описывающий взаимодействие логики модуля с рантаймом.
-
-**Модуль Интерфейса** - это встраиваемый на место интерфейса логический блок реализующий обработку входящих данных и возвращает подобный тип данных
+**Module Interface** module is a logic block embedded in place of the interface that implements processing of incoming data and returns a similar type of data
 
 ```py
-# Пример модуля интерфейса перевода. 
-# Принимает текст типа строка, возращает текст типа строка
+# An example of a translation interface module.
+# Accepts text of type string, returns text of type string
 
 def translate_interface(text:str) -> str:
     return text
 ```
 
+### Types of interfaces
 
-### Виды интерфейсов
+**User:**
+- Input interface void (Input) -> str
+- Interface Processing translation str -> str
 
-**Пользовательские:**
-- Интерфейс Ввода void (Ввод) -> str
-- Интерфейс Обработки перевода str -> str
+**Artificial Intelligence**
+- Chat str -> str 
+- Translation Processing interface str -> str
+- Voice interface str -> void (print, play)
 
-**Искусственного интелекта**
-- Интерфейс Чата str -> str 
-- Интерфейс Обработки перевода str -> str
-- Интерфейс Озвучки str -> void (print, воспроизведение) 
+**Menu**
+- Module Config Manager Interface (config, addon) -> None
 
-**Меню**
-- Интерфейс Менеджера Конфига модулей (config, addon) -> None
+## Interface Module Collections 
 
-
-## Коллекции Модулей Интерфейсов 
-
-Коллекции модулей интерфейсов, реализованы общим классом с полями содержащими словари, отсортированными по интерфейсам, модули которых они содержат
+Collections of interface modules are implemented by a common class with fields containing dictionaries sorted by the interfaces whose modules they contain.
 
 ```py
 uii user_input_interface() -> str
@@ -86,14 +73,14 @@ avi ai_voice_interface(text:str) -> None # Print() Play_voice()
 stm settings_menus(config:Config, obj:Interface_Collection) -> None
 ```
 
-## Аддоны
+## Addons
 
-Аддон - это коллекция модулей интерфейсов, влючающая собственную реализацию модулей. Подгружаемая и рассортируемая по общей коллекции модулей
+Addon -  is a collection of interface modules that includes its own module implementation. The addon can be loaded and sorted into a common collection of modules
 
-Аддон может производить инициализацию переменных модуля, а также позволять пересобирать модули при смене конфигурации
+An addon can initialize module variables and also allow modules to be rebuilt when the configuration changes
 
 ```py
-# Как выглядит структура коллекции модулей интерефейса инпута (По аналогии и другие коллекции будут выглядеть также)
+# How the structure of the collection of modules of the interface of the intput interface looks like (By analogy, other collections will look the same way)
 
 self.user_input_interface = {
     "Exemple Input" : exemple_user_input_interface_module_func
@@ -101,94 +88,91 @@ self.user_input_interface = {
 }
 ```
 
+The initialization of an addon is described by a generic class whose fields contain lists of its interface implementations
 
-Инициализация аддона описывается общим классом, поля которого содержат списки своих реализаций интерфейсов
-
-Инициализированный аддон передаётся функцией load_addon в файле `__init__.py`
+The initialized addon is passed to the load_addon function in the **`__init__.py`** file
 
 ```python
 def load_addon():
-    #      v Класс аддона            v Вызов конструктора 
+    #  v Addon class v Constructor call
 	return Addon_Simple_Use_Template() # Your Addon Class
 
 ```
 
-Вызов этой функции для каждого аддона происходит в загрузчике аддонов `gulysh_lib.addon_lib.load_addons` и гарантирует попадание в общую коллекцию и рассортировку
+This function is called for each addon in the addon loader **`gulysh_lib.addon_lib.load_addons`** and ensures that the addons get into the general collection and sorted out
 
-
-Аддон можно собрать из шаблона находящегося в `gulysh_lib.addon_lib.AddonTemplate` и добавив в `__init__.py` файл функцию возвращающию класс вашего аддона 
+The addon can be built from the template located in `gulysh_lib.addon_lib.AddonTemplate` and adding to `__init__.py` file a function that returns the class of your addon
 
 ![](https://github.com/kaiyga/Soul-of-Waifu/blob/main/docs/cont/addon_struct.png?raw=true)
-Структура аддона. Ваш репозиторий может выглядеть также.
 
-**Пример:**
+Addon structure. Your repository may look like this.
+
+**Example:**
 
 ```py
 from gulysh_lib.addon_lib import AddonTemplate
 
-# Создаю класс аддона
+# Creating an addon class
 
 class Addon_Simple_Use_Template(AddonTemplate):
     def __init__(self) -> None:
-        # Инициализируем родительский класс фреймворка
+        # Initialize the parent class of the framework
         super().__init__()
         self.my_API_CLASS=VipAPI()
 
     def pre_init(self):
         pass
 
-    # Переопределяю метод инициализации модулей интерфейсов
+    # I override the method of initialization of interface modules
 
     def init_interfaces(self):
-        # Определяю ссылку на объект модуля в пространсве имён инициализации 
+        # Define a reference to the module object in the initialization namespace
         self = self
 
-        # Добавляю модули интерфейсов
+        # Adding interface modules
 
-        # Декоратор добавление модуля интерфейса
+        # Decorator adding an interface module
         @self.add_Interface("Input Exemple", "user_input_interface")
-        # Модуль интерфейса 
+        # Interface module
         def user_input_interface_exemple() -> str:
             return self.my_API_CLASS.send( input("Write to Neuro: ") )
         ...
 
-# Функция инициализации аддона
+# Function of addon initialization
         
 def load_addon() -> AddonExemple:
-    # Возвращаю уже собранный класс аддона 
+    # Bringing back the already assembled addon class
     return Addon_Simple_Use_Template() # Your Addon Class
 ```
 
+# Menu
+> [!WARNING]  
+> TO DO: Generic compositor, not window rendering by the menu module. If you have overridden the `Menu.start` menu method.
+It's worth considering, on the seamlessness of the update*
 
-# Меню
+ 
 
-> *TO DO: Общий композитор, а не отрисовка окна модулем меню. Если вы переопределяли метод меню `Menu.start`.
-Cтоит подумать, над бесшовностью обновления*
+SOW Core - also has a framework, so that you can add your own menu.
 
-SOW Core - также обладает фреймворком, для того, чтобы можно было добавить свои меню
+## How to create menu
 
-
-## Как Создать меню 
-
-Чтобы создать собственное меню, стоит поместить его в класс аддона и наследоваться от основного класса меню в `gulysh_lib.menu_lib.Menu` 
+To create your own menu, you should place it in the addon class and inherit from the main menu class in the **`gulysh_lib.menu_lib.Menu`**
 
 ```py
 
 from gulysh_lib.addon_lib import AddonTemplate
 from gulysh_lib.menu_lib import Menu
 
-# Создаю класс Аддона. Как правильно это делать выше ^
+# Creating an Addon class. How to do it correctly above ^
 class Addon_Class(AddonTemplate):
     ...
 
     class Addon_Menu(Menu):
         ...
 ```
+And add it as a **`stm`** module by adding a function calling the menu using a decorator.
 
-И добавить его, как модуль `stm`, добавив с помощью декоратора функцию вызывающию меню.
-
-
-> *Передаваемые значения могут измениться с рефаторингом*
+*Transmitted values may change with refactoring*
 
 ```py
 class Addon_Class(AddonTemplate):
@@ -204,13 +188,15 @@ class Addon_Class(AddonTemplate):
         ...
 ```
 
-Самое страшное что придумал автор этой дичи `selector` - Интерфейс взаимодействия с пунктами меню, принимающий коллекцию для выбора пользователем значения и возвращающий значение выбранное пользователем. 
+The worst thing the author of this game came up with is `selector` - An interface to interact with menu items, accepting a collection for the user to select a value and returning the value selected by the user.
 
-Используется для вызова функций внутри коллекций, вызова других меню, применяется в классе `Settings_Menu`, для работы со значениями возвращаемыми в конфиг
+Used to call functions within collections, call other menus, used in the **`Settings_Menu`** class, to work with values returned in the config
 
-По умолчанию меню вызывается функцией start, которая вызывает селектор и вызывает функции находящиеся в коллекции menu_fields (Поля меню) 
+By default, the menu is called by the start function, which calls the selector and calls the functions in the menu_fields collection.
 
-> *!!! Предупреждение, если вы решите переопределить этот метод, то можете попасть под условия рефакторинга описанными в TO DO*
+>[!WARNING]  
+> Warning, if you decide to override this method, you may be subject to refactoring conditions described in TO DO*
+
 ```py
 class Addon_Menu(Menu):
     ...
@@ -227,49 +213,47 @@ class Addon_Menu(Menu):
                 i()
 ```
 
-Добавление полей в меню происходит переопределением функции `init_fields` 
+Adding fields to the menu is done by overriding the `init_fields` function
 
 ```py
 class Addon_Menu(Menu):
     def __init__(self, dbg=False) -> None:
-        # Инициализирую родительский класс
+        # Initializing the parent class
         super().__init__(dbg)
 
-    # Начинаю переопределять метод 
+    # I start overriding the method
     def init_fields():
         ...
 ```
 
+To add your item to the menu, you just need to call `self.add_field("SIGNATURE TITLE", SIGNATURE)` passing the title to the menu and the value returned when selected by the selector
 
-Чтобы добавить ваш пункт в меню, вам достаточно вызвать `self.add_field( "ЗАГОЛОВОК ЗНАЧЕНИЯ", ЗНАЧЕНИЕ)` передав заголовок в меню и значение возвращаемое при выборе селектором
-
-`@self.add_fieldFunc("ЗАГОЛОВОК ЗНАЧЕНИЯ")` декоротатор, который позволяет вам добавлять в меню свои функции (Которые, также, могут вызывать другие меню)
+`@self.add_fieldFunc("SIGNIFICANCE STATEMENT")` a decorator that allows you to add your own functions to the menu (Which can also call up other menus).
 
 ```py
 
 def init_fields():
     @self.add_fieldFunc("Заголовок")
     def Значение_Заголовка():
-        #Вызов другого меню внутри функции под декоратором
+        #Calling another menu inside a function under the decorator
         My_Settings_Menu(self.config, self).start()
 ```
 
-## Меню настроек 
+## Settings menu
 
-Для работы с конфигурационными файлами yaml, также был создан отдельный класс меню настроек  `gulysh_lib.menu_lib.Settings_Menu`.  Который принимает конфиг с которым работает и объект аддона для его перезагрузки 
+To work with configuration files yaml, also created a separate class menu settings `gulysh_lib.menu_lib.Settings_Menu`.  Which accepts the config with which it works and the addon object to reload it
 
+> [!NOTE]
+> At the moment, it is possible to handle a config with double nesting and only with it. Keep it in mind when you plan your config.
+> If you need to handle any other nesting, you will have to override the `get_conf_path`, `add_settings_point`, `add_settings_write_point` methods
 
-> !!! На данный момент, есть возможность обрабатывать конфиг с двойной вложенностью и только с ней. Имейте ввиду, когда планируете свой конфиг.
+*(The author doesn't know how to try to handle dynamic nesting, everything is nailed down here;-;)*.
 
-> Если вам понадобиться обрабатывать любую другую вложенность, то придётся переопределить методы `get_conf_path`,  `add_settings_point`, `add_settings_write_point` 
+**How to add a customization menu**
 
-*(Автор не знает, как можно попробовать обрабатывать динамическое колличество вложенностей, здесь прибито всё гвоздями;-;)*
+This is just a modified Menu class. Creating and Adding it will be similar. 
 
-**Как добавить меню настроек**
-
-Это лишь модифицированный класс Menu. Создание и Добавление его будет похожим. 
-
-Он наследуется от класса Menu. Его инициализация и работа с ним схожа с классом Menu. **Но он принимает ваш конфиг и объект аддона для перезагрузки**
+It is inherited from the Menu class. Its initialization and working with it is similar to the Menu class **But it takes your config and addon object to reload**
 
 ```py
 class Addon_Class(AddonTemplate):
@@ -277,38 +261,37 @@ class Addon_Class(AddonTemplate):
 
     def init_interfaces(self):
 
-        # Определяю объект модуля в блоке видимости метода 
+        # Define the module object in the method scope block 
         self=self 
 
-        # Добавляю модуль интерфейса меню
+        # Adding a menu interface module
         @self.add_Interface("Custom_Settings_Menu", "stm")
-        # Модуль вызывающий меню 
+        # Menu caller module
         def start_menu():
             
-            # Вызов Меню Настроек
+            # Calling the Settings Menu
             self.Addon_Menu(self.config, self).start()
 
-    # Наш класс меню
+    # Our class menu
     class Addon_Menu(Menu):
         def __init__(self, dbg) -> None:
-        # Инициализирую родительский класс
+        # Initializing the parent class
         super().__init__(dbg)
 
-    # Начинаю переопределять метод 
+    # I start overriding the method
     def init_fields():
         ...
 ```
 
+**How to work with configs in menus**
 
-**Как работать с конфигами в меню**
+To add settings fields, there are two methods `add_settings_point` to work with collections of parameters (Select) and `add_settings_write_point` for manual user input of field value (Enter)
 
-Для добавления полей настроек, есть два метода `add_settings_point` для работы с коллекциями параметров (Выбор) и `add_settings_write_point` для ручного ввода пользователем значения поля (Ввод)
-
-- `add_settings_point` принимает: Название поля, Объект обновляемый (чаще Аддон), Изменяемый параметр в конфиге, Коллекцию вариантов
-- `add_settings_write_point` принимает: Название поля, Объект обновляемый, Записываемый параметр в конфиге
+- `add_settings_write_point` accepts: Field name, Object to be updated (more often Addon), Variable parameter in config, Variant collection
+- `add_settings_write_point` accepts: Field name, Object updatable, Writable parameter in config
 
 ```yml
-#Давай-те представим конфиг вида 
+#Let's imagine a config like this
 # yml
 api:
     api_key: ""
@@ -321,17 +304,17 @@ def init_fields():
         
         def init_fields(self):
             self = self
-            # Пример коллекции с вариантами 
+            # Example of a collection with variants 
 
             collection = {
                 "Voice 1" : "wqrtnmcvxp4q145sdfm",
                 "Voice 2" : "asdfqrtasdasdmcvfhp4q497sdfm"
             }
 
-            # Пример поля выбора из вышеобъявленной коллекции
+            # Example of a selection field from the above collection
             self.add_settings_point("Character", self.obj, "api.voice", collection)
 
-            # Пример ввода API - ключа в виде поля ввода
+            # Example of API-key input in the form of an input field
             self.add_settings_write_point("API KEY", self.obj, "api.api_key" )
             
 ```
